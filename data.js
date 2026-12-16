@@ -599,7 +599,7 @@ const productData = {
         images: ["img/3010.png"],
         descHtml: `
             <div class="prod_wrap">
-                <div class="prod1"><span>대림바스 DL-L3010</span><span>부드러운 물줄기와 감각적인 디자인의<br>대림바스 베스트셀러 원홀 겸용수전</span></div>
+                <div class="prod1"><span>대림바스 DL-L3010</span><span>부드러운 물줄기와 감각적인 디자인의<br>대림바스 베스트셀러 원홀 수전</span></div>
                 <div class="prod2"><span>판매가격</span><span>65,000</span></div>
             </div>
         `
