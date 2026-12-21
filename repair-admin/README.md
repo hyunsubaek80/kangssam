@@ -17,8 +17,9 @@
 1. Supabase에서 프로젝트를 만듭니다.
 2. **SQL Editor**에서 `supabase-setup.sql` 전체를 실행합니다.
 3. 현재 `backend-config.js`에는 Kangssam Repair Admin 프로젝트 URL과 publishable key가 설정되어 있습니다. 다른 프로젝트를 연결할 때만 값을 바꾸세요. `service_role` 키는 사용하지 않습니다.
-4. 앱에서 관리자 계정으로 회원가입하고 이메일 인증을 마칩니다.
-5. Supabase SQL Editor에서 해당 계정을 최초 관리자로 승인합니다. 아래 SQL의 이메일을 실제 주소로 바꿔 실행합니다.
+4. Supabase **Authentication → URL Configuration**에서 **Site URL**을 `https://hyunsubaek80.github.io/kangssam/repair-admin/`로 설정하고, 같은 주소를 **Redirect URLs**에도 추가합니다. 가입 인증 링크는 현재 앱 주소로 돌아오도록 설정됩니다.
+5. 앱에서 관리자 계정으로 회원가입하고 이메일 인증을 마칩니다.
+6. Supabase SQL Editor에서 해당 계정을 최초 관리자로 승인합니다. 아래 SQL의 이메일을 실제 주소로 바꿔 실행합니다.
 
 ```sql
 update public.repair_profiles
@@ -26,8 +27,8 @@ set approved = true, role = 'admin'
 where id = (select id from auth.users where email = '관리자이메일');
 ```
 
-6. 이후 관리자가 직원 회원가입을 승인합니다. 직원 권한은 `admin`, `dispatcher`, `technician` 중에서 지정합니다.
-7. GitHub 저장소의 **Settings → Pages**에서 배포를 켜면 저장소 하위 경로 `/repair-admin/`로 접속할 수 있습니다.
+7. 이후 관리자가 직원 회원가입을 승인합니다. 직원 권한은 `admin`, `dispatcher`, `technician` 중에서 지정합니다.
+8. GitHub 저장소의 **Settings → Pages**에서 배포를 켜면 저장소 하위 경로 `/repair-admin/`로 접속할 수 있습니다.
 
 ## 데이터 보안과 백업
 
