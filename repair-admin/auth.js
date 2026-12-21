@@ -32,7 +32,7 @@
     document.querySelector('#user-role').textContent = ({admin: '관리자', dispatcher: '접수 담당자', technician: '수리기사'})[profile.role] || '내부 직원';
     shell.classList.add('hidden');
     app.classList.remove('hidden');
-    window.initRepairAdmin(rows.map(row => row.data), profile.display_name || '직원', profile.role, profile.id);
+    window.initRepairAdmin(rows.map(row => row.data), profile);
   }
   async function initializeSession() {
     const { data: { session } } = await client.auth.getSession();
@@ -43,7 +43,7 @@
     });
   }
   async function acceptSession(user) {
-    const { data: profile, error: profileError } = await client.from('repair_profiles').select('display_name,role,approved').eq('id', user.id).single();
+    const { data: profile, error: profileError } = await client.from('repair_profiles').select('display_name,role,approved,phone,email,id').eq('id', user.id).single();
     if (profileError || !profile) { await client.auth.signOut(); setMessage('직원 정보를 확인할 수 없습니다. 관리자에게 문의해 주세요.', true); return; }
     if (!profile.approved) { await client.auth.signOut(); setMessage('가입 신청을 받았습니다. 관리자의 승인 후 로그인해 주세요.', true); return; }
     const { data: rows, error } = await client.from('repair_records').select('id,data');
