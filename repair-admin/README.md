@@ -27,7 +27,7 @@ set approved = true, role = 'admin'
 where id = (select id from auth.users where email = '관리자이메일');
 ```
 
-7. 이후 관리자가 직원 회원가입을 승인합니다. 직원 권한은 `admin`, `dispatcher`, `technician` 중에서 지정합니다.
+7. 직원 회원가입은 앱의 **직원 관리** 메뉴에서 승인합니다. 가입자별 권한도 같은 화면에서 `admin`, `dispatcher`, `technician`으로 지정할 수 있습니다. 이 화면을 사용하려면 업데이트된 `supabase-setup.sql`을 Supabase SQL Editor에서 다시 실행해 직원 이메일 필드와 관리자 정책을 반영해야 합니다.
 8. GitHub 저장소의 **Settings → Pages**에서 배포를 켜면 저장소 하위 경로 `/repair-admin/`로 접속할 수 있습니다.
 
 ## 데이터 보안과 백업
