@@ -3,6 +3,7 @@ create table if not exists public.repair_profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null,
   email text,
+  phone text,
   role text not null default 'technician' check (role in ('admin', 'dispatcher', 'technician')),
   approved boolean not null default false,
   created_at timestamptz not null default now()
@@ -15,6 +16,7 @@ create table if not exists public.repair_records (
 );
 
 alter table public.repair_profiles add column if not exists email text;
+alter table public.repair_profiles add column if not exists phone text;
 update public.repair_profiles p set email = u.email from auth.users u where u.id = p.id and p.email is distinct from u.email;
 
 alter table public.repair_profiles enable row level security;
@@ -78,10 +80,40 @@ create policy "staff and admins can read profiles"
   using (id = (select auth.uid()) or public.is_repair_admin());
 
 drop policy if exists "admins can update staff profiles" on public.repair_profiles;
-create policy "admins can update staff profiles"
+drop policy if exists "staff can update own basic profile" on public.repair_profiles;
+create policy "staff can update own basic profile"
   on public.repair_profiles for update to authenticated
-  using (public.is_repair_admin())
-  with check (public.is_repair_admin());
+  using (id = (select auth.uid()))
+  with check (id = (select auth.uid()));
+revoke update on public.repair_profiles from authenticated;
+grant update (display_name, phone) on public.repair_profiles to authenticated;
+
+create or replace function public.set_repair_staff_access(target_id uuid, new_role text, new_approved boolean)
+returns boolean language plpgsql security definer set search_path = public, auth, pg_temp
+as $set_repair_staff_access$
+begin
+  if not public.is_repair_admin() or new_role not in ('admin','dispatcher','technician') then return false; end if;
+  if target_id = (select auth.uid()) then return false; end if;
+  update public.repair_profiles set role = new_role, approved = new_approved where id = target_id;
+  return found;
+end;
+$set_repair_staff_access$;
+
+create or replace function public.delete_repair_staff(target_id uuid)
+returns boolean language plpgsql security definer set search_path = public, auth, pg_temp
+as $delete_repair_staff$
+begin
+  if not public.is_repair_admin() or target_id = (select auth.uid()) then return false; end if;
+  if exists (select 1 from public.repair_profiles where id = target_id and role = 'admin') then return false; end if;
+  delete from auth.users where id = target_id;
+  return found;
+end;
+$delete_repair_staff$;
+
+revoke all on function public.set_repair_staff_access(uuid,text,boolean) from public, anon;
+grant execute on function public.set_repair_staff_access(uuid,text,boolean) to authenticated;
+revoke all on function public.delete_repair_staff(uuid) from public, anon;
+grant execute on function public.delete_repair_staff(uuid) to authenticated;
 
 drop policy if exists "approved staff can read repair records" on public.repair_records;
 create policy "approved staff can read repair records"
@@ -133,7 +165,7 @@ revoke all on function public.is_approved_repair_staff() from public, anon;
 grant execute on function public.is_approved_repair_staff() to authenticated;
 revoke all on function public.claim_repair_record(text, text) from public, anon;
 grant execute on function public.claim_repair_record(text, text) to authenticated;
-grant select, update on public.repair_profiles to authenticated;
+grant select on public.repair_profiles to authenticated;
 grant select, insert, update on public.repair_records to authenticated;
 
 -- 첫 관리자 승인 후, 관리자만 아래 예시처럼 다른 직원 계정을 승인합니다.
