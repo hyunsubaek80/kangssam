@@ -32,7 +32,7 @@
     document.querySelector('#user-role').textContent = ({admin: '관리자', dispatcher: '접수 담당자', technician: '수리기사'})[profile.role] || '내부 직원';
     shell.classList.add('hidden');
     app.classList.remove('hidden');
-    window.initRepairAdmin(rows.map(row => row.data), profile.display_name || '직원');
+    window.initRepairAdmin(rows.map(row => row.data), profile.display_name || '직원', profile.role, profile.id);
   }
   async function initializeSession() {
     const { data: { session } } = await client.auth.getSession();
