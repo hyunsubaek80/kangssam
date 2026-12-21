@@ -1,0 +1,39 @@
+# 강쌤철물 집수리 관리
+
+전화·카카오톡 접수부터 기사 배정, 수리 처리, 완료 이력 조회까지 관리하는 직원용 웹앱입니다. 휴대폰과 PC 브라우저에서 사용할 수 있습니다.
+
+## 화면
+
+- 대시보드 및 접수 등록
+- 수리의뢰 카드 목록과 기사 직접 배정
+- 수리완료·수리취소·수리불가 탭과 고객 검색
+- 의뢰 사진과 완료 사진 분리 표시, 1년 보증기간 표시
+- 직원 로그인·회원가입 및 관리자 승인
+
+## 온라인 연결 준비
+
+이 앱은 Supabase Auth와 Postgres를 사용합니다. 공개 GitHub Pages에는 화면 코드만 올라가며 고객 자료는 Supabase에 저장됩니다. Supabase의 Row Level Security 정책은 승인된 직원만 수리 내역을 읽고 수정하도록 제한합니다. 신규 가입은 기본적으로 대기 상태입니다.
+
+1. Supabase에서 프로젝트를 만듭니다.
+2. **SQL Editor**에서 `supabase-setup.sql` 전체를 실행합니다.
+3. `backend-config.js`의 `supabaseUrl`, `supabaseAnonKey`에 Supabase의 Project URL과 publishable/anon key를 넣습니다. `service_role` 키는 사용하지 않습니다.
+4. 앱에서 관리자 계정으로 회원가입하고 이메일 인증을 마칩니다.
+5. Supabase SQL Editor에서 해당 계정을 최초 관리자로 승인합니다. 아래 SQL의 이메일을 실제 주소로 바꿔 실행합니다.
+
+```sql
+update public.repair_profiles
+set approved = true, role = 'admin'
+where id = (select id from auth.users where email = '관리자이메일');
+```
+
+6. 이후 관리자가 직원 회원가입을 승인합니다. 직원 권한은 `admin`, `dispatcher`, `technician` 중에서 지정합니다.
+7. GitHub 저장소의 **Settings → Pages**에서 배포를 켜면 저장소 하위 경로 `/repair-admin/`로 접속할 수 있습니다.
+
+## 데이터 보안과 백업
+
+- 이메일 인증과 계정 승인을 마친 직원만 로그인할 수 있습니다.
+- 고객 이름, 전화번호, 주소, 사진은 브라우저나 GitHub가 아니라 Supabase 데이터베이스에 저장됩니다.
+- `backend-config.js`에는 브라우저 공개용 anon/publishable key만 넣습니다. `service_role` key나 비밀번호를 GitHub에 올리지 마세요.
+- Supabase 프로젝트의 자동 백업, 보존 기간, 이메일 인증 설정을 실제 업무 시작 전에 확인하세요.
+- Supabase 설정 전에는 로그인 및 업무 화면이 작동하지 않습니다.
+

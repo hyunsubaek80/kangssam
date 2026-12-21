@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>강쌤철물 · 수리관리</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section class="auth-shell" id="auth-shell">
+    <div class="auth-brand"><span class="brand-mark">강</span><div><b>강쌤철물</b><small>집수리 관리</small></div></div>
+    <div class="auth-card">
+      <div class="auth-heading"><div class="eyebrow">STAFF ACCESS</div><h1 id="auth-title">직원 로그인</h1><p id="auth-description">강쌤철물 내부 직원 전용 시스템입니다.</p></div>
+      <form id="login-form" class="auth-form"><label>이메일<input name="email" type="email" autocomplete="username" required placeholder="직원 이메일"></label><label>비밀번호<input name="password" type="password" autocomplete="current-password" required placeholder="비밀번호"></label><button class="button primary auth-submit">로그인</button><button class="auth-switch" type="button" data-auth-mode="signup">처음 이용하시나요? 회원가입</button></form>
+      <form id="signup-form" class="auth-form hidden"><label>직원 이름<input name="display_name" autocomplete="name" required placeholder="이름"></label><label>이메일<input name="email" type="email" autocomplete="username" required placeholder="직원 이메일"></label><label>비밀번호<input name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="8자 이상"></label><button class="button primary auth-submit">가입 신청</button><button class="auth-switch" type="button" data-auth-mode="login">이미 계정이 있으신가요? 로그인</button></form>
+      <div class="auth-message" id="auth-message" role="status"></div>
+      <div class="auth-setup" id="auth-setup">온라인 인증을 사용하려면 Supabase 설정이 필요합니다. README의 설정 안내를 확인하세요.</div>
+    </div>
+    <small class="auth-foot">직원 가입 후 관리자의 승인을 받아야 사용할 수 있습니다.</small>
+  </section>
+  <div class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard" aria-label="강쌤철물 수리관리 홈">
+        <span class="brand-mark">강</span><span><b>강쌤철물</b><small>집수리 관리</small></span>
+      </a>
+      <div class="side-label">업무 메뉴</div>
+      <nav id="main-nav">
+        <button class="nav-item active" data-page="dashboard"><span class="nav-icon">▦</span>대시보드</button>
+        <button class="nav-item" data-page="intake"><span class="nav-icon">＋</span>접수 등록</button>
+        <button class="nav-item" data-page="requests"><span class="nav-icon">▤</span>수리의뢰 <i id="unassigned-count">0</i></button>
+        <button class="nav-item" data-page="archive"><span class="nav-icon">✓</span>수리완료</button>
+      </nav>
+      <div class="sidebar-foot"><span class="online-dot"></span>강쌤철물 내부 직원용</div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="메뉴 열기">☰</button>
+        <div class="breadcrumb">강쌤철물 <span>/</span> <b id="crumb">대시보드</b></div>
+        <div class="user-chip"><span class="avatar" id="user-avatar">직</span><span class="user-text"><b id="user-name">직원</b><small id="user-role">내부 직원</small></span><button class="logout-button" id="logout-button">로그아웃</button></div>
+      </header>
+      <div class="content" id="view"></div>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="modal-root"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="backend-config.js"></script>
+  <script src="auth.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
