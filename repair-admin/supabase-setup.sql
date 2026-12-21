@@ -61,12 +61,12 @@ language sql
 stable
 security definer
 set search_path = public, pg_temp
-as $
+as $is_repair_admin$
   select exists (
     select 1 from public.repair_profiles
     where id = (select auth.uid()) and approved = true and role = 'admin'
   );
-$;
+$is_repair_admin$;
 
 revoke all on function public.is_repair_admin() from public, anon;
 grant execute on function public.is_repair_admin() to authenticated;
