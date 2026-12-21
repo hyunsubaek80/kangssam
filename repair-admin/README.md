@@ -16,7 +16,7 @@
 
 1. Supabase에서 프로젝트를 만듭니다.
 2. **SQL Editor**에서 `supabase-setup.sql` 전체를 실행합니다.
-3. `backend-config.js`의 `supabaseUrl`, `supabaseAnonKey`에 Supabase의 Project URL과 publishable/anon key를 넣습니다. `service_role` 키는 사용하지 않습니다.
+3. 현재 `backend-config.js`에는 Kangssam Repair Admin 프로젝트 URL과 publishable key가 설정되어 있습니다. 다른 프로젝트를 연결할 때만 값을 바꾸세요. `service_role` 키는 사용하지 않습니다.
 4. 앱에서 관리자 계정으로 회원가입하고 이메일 인증을 마칩니다.
 5. Supabase SQL Editor에서 해당 계정을 최초 관리자로 승인합니다. 아래 SQL의 이메일을 실제 주소로 바꿔 실행합니다.
 
