@@ -2,6 +2,7 @@
 create table if not exists public.repair_profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null,
+  email text,
   role text not null default 'technician' check (role in ('admin', 'dispatcher', 'technician')),
   approved boolean not null default false,
   created_at timestamptz not null default now()
@@ -13,6 +14,9 @@ create table if not exists public.repair_records (
   updated_at timestamptz not null default now()
 );
 
+alter table public.repair_profiles add column if not exists email text;
+update public.repair_profiles p set email = u.email from auth.users u where u.id = p.id and p.email is distinct from u.email;
+
 alter table public.repair_profiles enable row level security;
 alter table public.repair_records enable row level security;
 
@@ -23,10 +27,11 @@ security definer
 set search_path = public, auth, pg_temp
 as $$
 begin
-  insert into public.repair_profiles (id, display_name)
+  insert into public.repair_profiles (id, display_name, email)
   values (
     new.id,
-    coalesce(nullif(new.raw_user_meta_data ->> 'display_name', ''), split_part(new.email, '@', 1))
+    coalesce(nullif(new.raw_user_meta_data ->> 'display_name', ''), split_part(new.email, '@', 1)),
+    new.email
   );
   return new;
 end;
@@ -50,10 +55,33 @@ as $$
   );
 $$;
 
+create or replace function public.is_repair_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $
+  select exists (
+    select 1 from public.repair_profiles
+    where id = (select auth.uid()) and approved = true and role = 'admin'
+  );
+$;
+
+revoke all on function public.is_repair_admin() from public, anon;
+grant execute on function public.is_repair_admin() to authenticated;
+
 drop policy if exists "staff can read own profile" on public.repair_profiles;
-create policy "staff can read own profile"
+drop policy if exists "staff and admins can read profiles" on public.repair_profiles;
+create policy "staff and admins can read profiles"
   on public.repair_profiles for select to authenticated
-  using (id = (select auth.uid()));
+  using (id = (select auth.uid()) or public.is_repair_admin());
+
+drop policy if exists "admins can update staff profiles" on public.repair_profiles;
+create policy "admins can update staff profiles"
+  on public.repair_profiles for update to authenticated
+  using (public.is_repair_admin())
+  with check (public.is_repair_admin());
 
 drop policy if exists "approved staff can read repair records" on public.repair_records;
 create policy "approved staff can read repair records"
@@ -105,7 +133,7 @@ revoke all on function public.is_approved_repair_staff() from public, anon;
 grant execute on function public.is_approved_repair_staff() to authenticated;
 revoke all on function public.claim_repair_record(text, text) from public, anon;
 grant execute on function public.claim_repair_record(text, text) to authenticated;
-grant select on public.repair_profiles to authenticated;
+grant select, update on public.repair_profiles to authenticated;
 grant select, insert, update on public.repair_records to authenticated;
 
 -- 첫 관리자 승인 후, 관리자만 아래 예시처럼 다른 직원 계정을 승인합니다.
