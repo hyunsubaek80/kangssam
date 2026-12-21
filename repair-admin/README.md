@@ -9,6 +9,8 @@
 - 수리완료·수리취소·수리불가 탭과 고객 검색
 - 의뢰 사진과 완료 사진 분리 표시, 1년 보증기간 표시
 - 직원 로그인·회원가입 및 관리자 승인
+- 관리자 가입자 삭제와 직원 권한 변경
+- 직원 본인 이름·휴대폰번호 수정
 
 ## 온라인 연결 준비
 
@@ -27,7 +29,7 @@ set approved = true, role = 'admin'
 where id = (select id from auth.users where email = '관리자이메일');
 ```
 
-7. 직원 회원가입은 앱의 **직원 관리** 메뉴에서 승인합니다. 가입자별 권한도 같은 화면에서 `admin`, `dispatcher`, `technician`으로 지정할 수 있습니다. 이 화면을 사용하려면 업데이트된 `supabase-setup.sql`을 Supabase SQL Editor에서 다시 실행해 직원 이메일 필드와 관리자 정책을 반영해야 합니다.
+7. 직원 회원가입은 앱의 **직원 관리** 메뉴에서 승인합니다. 가입자별 권한도 같은 화면에서 `admin`, `dispatcher`, `technician`으로 지정할 수 있습니다. 직원 관리와 내 정보 기능을 사용하려면 업데이트된 `supabase-setup.sql` 전체를 Supabase SQL Editor에서 다시 실행해 주세요. 스크립트는 이름·휴대폰번호 수정 권한과 관리자 승인·권한 변경·계정 삭제 RPC를 설정합니다. 삭제는 앱에서 관리자만 요청할 수 있고, 본인 계정과 다른 관리자 계정은 삭제되지 않습니다.
 8. GitHub 저장소의 **Settings → Pages**에서 배포를 켜면 저장소 하위 경로 `/repair-admin/`로 접속할 수 있습니다.
 
 ## 데이터 보안과 백업
