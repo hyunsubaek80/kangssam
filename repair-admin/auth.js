@@ -60,7 +60,7 @@
   document.querySelector('#signup-form').addEventListener('submit', async event => {
     event.preventDefault(); if (!client) return setMessage('README 안내에 따라 Supabase 설정을 먼저 완료해 주세요.', true);
     const values = new FormData(event.currentTarget);
-    const { data, error } = await client.auth.signUp({email: values.get('email').trim(), password: values.get('password'), options:{data:{display_name:values.get('display_name').trim()}}});
+    const { data, error } = await client.auth.signUp({email: values.get('email').trim(), password: values.get('password'), options:{data:{display_name:values.get('display_name').trim()},emailRedirectTo:`${window.location.origin}${window.location.pathname}`}});
     if (error) return setMessage(error.message, true);
     setMessage(data.session ? '가입 신청을 완료했습니다. 관리자의 승인 후 사용할 수 있습니다.' : '이메일 인증 링크를 확인해 주세요. 인증 후 관리자 승인 절차가 진행됩니다.');
     event.currentTarget.reset();
