@@ -13,3 +13,5 @@ body{font-size: 16.8px}
 
 
 .staff-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.staff-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:17px;box-shadow:var(--shadow)}.staff-card-main{display:flex;align-items:center;justify-content:space-between;gap:10px}.staff-person{display:flex;align-items:center;gap:10px;min-width:0}.staff-person h2{font-size:17px;margin:0}.staff-person p{font-size:13px;color:var(--muted);margin:4px 0 0;overflow-wrap:anywhere}.staff-card-actions{display:flex;align-items:flex-end;gap:10px;margin-top:17px}.staff-role-field{display:grid;gap:6px;flex:1;color:#697169;font-size:13px}.staff-created{font-size:12px;color:#969c95;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}@media(max-width:900px){.staff-list{grid-template-columns:1fr}}@media(max-width:620px){.staff-card{padding:14px}.staff-card-main{align-items:flex-start}.staff-card-actions .button{flex:0 0 auto}}
+
+.staff-card-actions{flex-wrap:wrap}.staff-card-actions .button.danger{margin-left:auto}@media(max-width:620px){.staff-card-actions .button.danger{margin-left:0}}
