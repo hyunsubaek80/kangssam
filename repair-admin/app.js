@@ -33,7 +33,7 @@ function renderStaffCreate(el){
     '<div class="field"><label>직원 이름 <em>*</em></label><input name="displayName" required maxlength="80" autocomplete="name" placeholder="직원 이름"></div>'+
     '<div class="field"><label>휴대폰번호 <em>*</em></label><input name="phone" required maxlength="30" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></div>'+
     '<div class="field"><label>로그인 이메일 <em>*</em></label><input name="email" required type="email" autocomplete="email" placeholder="직원 이메일"></div>'+
-    '<div class="field"><label>초기 비밀번호 <em>*</em></label><input name="password" required type="password" minlength="8" autocomplete="new-password" placeholder="8자 이상"><div class="field-hint">직원에게 안전한 방법으로 전달하고, 첫 로그인 후 변경하도록 안내해 주세요.</div></div>'+
+    '<div class="field"><label>초기 비밀번호 <em>*</em></label><input name="password" required type="password" minlength="8" autocomplete="new-password" placeholder="8자 이상"><div class="field-hint">직원별로 다른 초기 비밀번호를 정하고 안전한 방법으로 전달해 주세요.</div></div>'+
     '</div><div class="form-actions"><button class="button primary" type="submit">직원 계정 만들기</button></div></section></form>';
   document.querySelector('#staff-create-form').addEventListener('submit',createStaffAccount);
 }
