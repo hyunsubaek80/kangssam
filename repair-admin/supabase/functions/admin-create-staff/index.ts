@@ -27,7 +27,11 @@ Deno.serve(async (request) => {
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: created, error: createError } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { display_name: displayName } });
   if (createError || !created.user) return reply({ success: false, error: createError?.message || "직원 계정을 만들지 못했습니다." }, 400);
-  const { error: profileUpdateError } = await admin.from("repair_profiles").update({ display_name: displayName, phone, role: "technician", approved: false }).eq("id", created.user.id);
-  if (profileUpdateError) { await admin.auth.admin.deleteUser(created.user.id); return reply({ success: false, error: "프로필 저장에 실패해 계정을 취소했습니다. 가입 프로필 트리거와 SQL 설정을 확인해 주세요." }, 500); }
+  const { error: profileSaveError } = await admin.from("repair_profiles").upsert({ id: created.user.id, display_name: displayName, email, phone, role: "technician", approved: false }, { onConflict: "id" });
+  if (profileSaveError) {
+    console.error("repair_profiles save failed", profileSaveError);
+    await admin.auth.admin.deleteUser(created.user.id);
+    return reply({ success: false, error: `프로필 저장 실패: ${profileSaveError.message}` }, 500);
+  }
   return reply({ success: true });
 });
