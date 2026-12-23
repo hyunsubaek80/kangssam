@@ -43,7 +43,7 @@ async function createStaffAccount(event){
   button.disabled=true;
   const {data,error}=await window.repairSupabase.functions.invoke('admin-create-staff',{body:{displayName:String(values.get('displayName')).trim(),phone:String(values.get('phone')).trim(),email:String(values.get('email')).trim(),password:String(values.get('password'))}});
   button.disabled=false;
-  if(error){notify(error.message||'직원 계정을 만들지 못했습니다. Edge Function 설정을 확인해 주세요.');return}
+  if(error){let detail=error.message||'직원 계정을 만들지 못했습니다.';try{const response=error.context;if(response&&typeof response.clone==='function'){const payload=await response.clone().json();if(payload?.error)detail=payload.error}}catch{}notify(detail);return}
   if(!data?.success){notify(data?.error||'직원 계정을 만들지 못했습니다.');return}
   form.reset();notify('직원 계정을 만들었습니다. 직원 관리에서 승인해 주세요.');go('employees');
 }
