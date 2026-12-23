@@ -8,7 +8,12 @@ Deno.serve(async (request) => {
   if (request.method !== "POST") return reply({ success: false, error: "요청 방식이 올바르지 않습니다." }, 405);
   const authorization = request.headers.get("Authorization");
   if (!authorization) return reply({ success: false, error: "로그인이 필요합니다." }, 401);
-  const url = Deno.env.get("SUPABASE_URL"), anonKey = Deno.env.get("SUPABASE_ANON_KEY"), serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const url = Deno.env.get("SUPABASE_URL");
+  const firstKey = (name: string) => {
+    try { const values = Object.values(JSON.parse(Deno.env.get(name) || "{}")); return values.find((value) => typeof value === "string") as string | undefined; } catch { return undefined; }
+  };
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || firstKey("SUPABASE_PUBLISHABLE_KEYS");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || firstKey("SUPABASE_SECRET_KEYS");
   if (!url || !anonKey || !serviceKey) return reply({ success: false, error: "직원 등록 함수의 Supabase 비밀 설정이 완료되지 않았습니다." }, 500);
   const caller = createClient(url, anonKey, { global: { headers: { Authorization: authorization } }, auth: { persistSession: false, autoRefreshToken: false } });
   const { data: authData, error: authError } = await caller.auth.getUser();
