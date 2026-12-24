@@ -30,13 +30,14 @@ async function submitIntake(e){
   if(Boolean(fd.get('visit2Date'))!==Boolean(fd.get('visit2Slot'))){notify('2차 희망 방문일시는 날짜와 시간대를 모두 선택해 주세요.');return}
   if(submit.disabled)return;submit.disabled=true;
   try{
-    const photos=await Promise.all(files.map(readFile));
+    const photos=await readPhotos(files);
     const id='GS-'+today.replaceAll('-','').slice(2)+'-'+crypto.randomUUID().slice(0,8).toUpperCase();
     const record={id,name:fd.get('name').trim(),phone:fd.get('phone').trim(),address:[fd.get('address').trim(),fd.get('addressDetail').trim()].filter(Boolean).join(' '),postcode:fd.get('postcode')||'',product:fd.get('product').trim(),symptom:fd.get('symptom').trim(),visit1Date:fd.get('visit1Date'),visit1Slot:fd.get('visit1Slot'),visit1:fd.get('visit1Date')+'T'+String(fd.get('visit1Slot')).split('-')[0].replace('+','')+':00',visit2Date:fd.get('visit2Date'),visit2Slot:fd.get('visit2Slot'),visit2:fd.get('visit2Date')?fd.get('visit2Date')+'T'+String(fd.get('visit2Slot')).split('-')[0].replace('+','')+':00':'',source:fd.get('source'),handler:currentProfile.display_name||TECHNICIAN,estimate:fd.get('estimate'),notes:fd.get('notes').trim(),photos,status:'unassigned',tech:'',created:today,history:[]};
     await saveRecords(record);records.unshift(record);notify('접수 내용과 사진을 저장했습니다.');go('requests');
   }catch(error){notify(error instanceof Error&&error.message.includes('사진')?error.message:'접수와 사진을 저장하지 못했습니다. 다시 시도해 주세요.')}
   finally{submit.disabled=false}
 }
+async function readPhotos(files){const photos=[];for(const file of files)photos.push(await readFile(file));return photos}
 async function readFile(file){
   if(!file.type.startsWith('image/'))throw new Error('이미지 파일을 선택해 주세요.');
   const url=URL.createObjectURL(file);
@@ -85,7 +86,7 @@ function openProcess(id){const r=records.find(x=>x.id===id);if(!r)return;if(r.te
     const updated={...r,status:result.value,finishDate:today};
     if(updated.status==='done'){
       updated.repair=fd.get('repair').trim();updated.actual=fd.get('actual');
-      updated.finishPhotos=await Promise.all([...document.querySelector('#finish-photos').files].map(readFile));
+      updated.finishPhotos=await readPhotos([...document.querySelector('#finish-photos').files]);
     }else{updated.reason=fd.get('reason').trim()}
     updated.history=[...(r.history||[]),{text:TECHNICIAN+' 기사 · '+statusLabel(updated.status),date:new Date().toISOString()}];
     await saveRecords(updated);Object.assign(r,updated);closeModal();notify(statusLabel(r.status)+' 처리 내용을 저장했습니다.');if(currentPage==='requests')render();
