@@ -170,8 +170,19 @@ async function deleteRepair(id){
 function renderTrash(el){
   if(currentRole!=='admin'){go('dashboard');return}
   const rows=records.filter(r=>r.status==='deleted').sort((a,b)=>String(b.deletedAt).localeCompare(String(a.deletedAt)));
-  el.innerHTML=header('TRASH','의뢰 휴지통','삭제한 수리의뢰를 확인하고 복원합니다.')+
-    '<div class="request-cards">'+(rows.length?rows.map(r=>'<article class="request-card"><div class="request-id">'+escapeHtml(r.id)+'</div><h2>'+escapeHtml(r.product)+' · '+escapeHtml(r.name)+'</h2><p>'+escapeHtml(r.address)+'</p><div class="request-card-actions"><button class="button primary" data-restore-repair="'+escapeHtml(r.id)+'">복원</button></div></article>').join(''):'<div class="empty card-empty">휴지통에 의뢰가 없습니다.</div>')+'</div>';
+  el.innerHTML=header('TRASH','의뢰 휴지통','삭제한 수리의뢰를 복원하거나 영구 삭제합니다.')+
+    '<div class="request-cards">'+(rows.length?rows.map(r=>'<article class="request-card"><div class="request-id">'+escapeHtml(r.id)+'</div><h2>'+escapeHtml(r.product)+' · '+escapeHtml(r.name)+'</h2><p>'+escapeHtml(r.address)+'</p><div class="request-card-actions"><button class="button primary" data-restore-repair="'+escapeHtml(r.id)+'">복원</button><button class="button danger" data-purge-repair="'+escapeHtml(r.id)+'">영구 삭제</button></div></article>').join(''):'<div class="empty card-empty">휴지통에 의뢰가 없습니다.</div>')+'</div>';
+  el.querySelectorAll('[data-purge-repair]').forEach(button=>button.addEventListener('click',async()=>{
+    const id=button.dataset.purgeRepair,r=records.find(x=>x.id===id&&x.status==='deleted');if(!r||currentRole!=='admin')return;
+    const answer=prompt('접수번호 '+r.id+' · '+r.name+' 의뢰를 영구 삭제합니다. 사진과 수리 기록도 복구할 수 없습니다. 계속하려면 접수번호를 입력해 주세요.');
+    if(answer===null)return;if(answer.trim()!==r.id){notify('접수번호가 일치하지 않아 삭제하지 않았습니다.');return}
+    button.disabled=true;
+    try{
+      const {data,error}=await window.repairSupabase.rpc('purge_deleted_repair_record',{target_id:id});
+      if(error||!data)throw error||new Error('삭제할 수 없는 의뢰입니다.');
+      records=records.filter(x=>x.id!==id);render();notify('수리의뢰를 영구 삭제했습니다.');
+    }catch{button.disabled=false;notify('영구 삭제에 실패했습니다. 관리자 권한과 Supabase 설정을 확인해 주세요.')}
+  }));
   el.querySelectorAll('[data-restore-repair]').forEach(button=>button.addEventListener('click',async()=>{
     const r=records.find(x=>x.id===button.dataset.restoreRepair);if(!r||currentRole!=='admin')return;
     button.disabled=true;const updated={...r,status:['unassigned','assigned','progress'].includes(r.previousStatus)?r.previousStatus:'unassigned'};delete updated.previousStatus;delete updated.deletedAt;
