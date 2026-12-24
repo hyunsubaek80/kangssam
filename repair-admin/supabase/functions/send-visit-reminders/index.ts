@@ -95,6 +95,7 @@ serve(async (req) => {
       const slot = record.scheduledVisitSlot || record.visit1Slot || "";
       const visitTime = slot === "18:00+" ? "오후 6시 이후" : slot.replace("-", "–");
       const message = {
+        showMessageList: true,
         messages: [{
           to: profile.phone.replace(/[^0-9]/g, ""),
           type: "ATA",
@@ -117,7 +118,14 @@ serve(async (req) => {
         body: JSON.stringify(message),
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(`SOLAPI ${response.status}: ${JSON.stringify(result).slice(0, 400)}`);
+      if (!response.ok) throw new Error(`SOLAPI 요청 실패 (HTTP ${response.status})`);
+      if (Array.isArray(result.failedMessageList) && result.failedMessageList.length) {
+        const failed = result.failedMessageList[0];
+        throw new Error(`SOLAPI 접수 실패: ${failed.statusCode || ""} ${failed.statusMessage || "원인 확인 필요"}`);
+      }
+      if (!Array.isArray(result.messageList) || !result.messageList.length) {
+        throw new Error("SOLAPI 접수 결과를 확인할 수 없습니다. 발송 내역을 확인해 주세요.");
+      }
 
       await rest(logUrl, {
         method: "PATCH",
