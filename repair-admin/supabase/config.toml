@@ -1,0 +1,4 @@
+project_id = "oatpjlsqxforvnlzlkvy"
+
+[functions.send-visit-reminders]
+verify_jwt = false
