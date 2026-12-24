@@ -40,6 +40,37 @@ GitHub Pages는 정적 호스팅이므로 Supabase `service_role` 키를 브라�
 2. Supabase 프로젝트의 Edge Function 환경에는 `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`가 필요합니다. 기본 환경변수로 제공되지 않는 항목만 Dashboard의 Edge Functions → Secrets에서 설정하세요. service role 키를 GitHub나 브라우저 설정에 넣지 마세요.
 3. 함수의 JWT 검증을 켜 둡니다. 함수는 요청 토큰과 직원 프로필을 확인해 승인된 관리자만 계정을 만들도록 다시 검사합니다.
 
+## 기사 방문 당일 알림톡
+
+방문 예정일 당일 오전 8시(한국시간)에 배정 기사에게 알림톡 1건을 보내도록 구성했습니다. 현재 알림 날짜는 배정된 접수의 **1차 희망 방문일**을 기준으로 합니다. 접수에 2차 희망일만 입력된 경우나 실제로 2차 일정으로 확정한 경우에는 알림 날짜가 달라질 수 있으므로, 실제 발송 전 1차/2차 일정 선택을 업무 기준에 맞게 확정해야 합니다. 알림은 접수번호, 기사명, 제품명, 시간대만 포함하고 고객 이름·주소·전화번호는 포함하지 않습니다. 문자 대체 발송은 꺼 두었습니다.
+
+실제 발송 준비:
+
+1. Supabase SQL Editor에서 최신 `supabase-setup.sql`을 다시 실행합니다. 기사 배정에 기사 계정 ID를 저장하고 중복 발송 방지 기록 테이블을 추가합니다.
+2. Solapi에 카카오 채널을 연결하고, 아래 내용으로 알림톡 템플릿을 등록해 카카오 검수 승인을 받습니다. 승인된 템플릿 ID와 채널 Profile ID(PF ID)를 확인합니다. 채널 및 템플릿 승인이 완료되기 전에는 알림톡을 보낼 수 없습니다.
+3. Supabase CLI로 Edge Function을 배포합니다:
+   `supabase functions deploy send-visit-reminders --project-ref oatpjlsqxforvnlzlkvy`
+4. Supabase Edge Functions → Secrets에 다음 값을 설정합니다. Solapi API Key와 API Secret은 서버 비밀값으로만 보관하세요.
+   - `SOLAPI_API_KEY`
+   - `SOLAPI_API_SECRET`
+   - `SOLAPI_PF_ID`
+   - `SOLAPI_TEMPLATE_ID`
+   - `CRON_SECRET` (충분히 길고 예측하기 어려운 임의 값)
+5. Supabase Vault에 `repair_reminder_project_url`과 `repair_reminder_cron_secret` 두 Secret을 저장합니다. 첫 번째 값은 `https://oatpjlsqxforvnlzlkvy.supabase.co`, 두 번째 값은 Edge Function의 `CRON_SECRET`과 같은 값입니다.
+6. `supabase/reminder-schedule.sql`을 SQL Editor에서 실행하면 매일 오전 8시(KST) 일정이 등록됩니다. Supabase Dashboard의 Integrations → Cron에서 실행 기록을 확인할 수 있습니다.
+
+권장 알림톡 템플릿 본문:
+
+```
+#{기사명} 기사님, 오늘 집수리 방문 일정이 있습니다.
+방문 시간: #{방문시간}
+접수번호: #{접수번호}
+제품: #{제품명}
+강쌤철물 수리관리에서 상세 내용을 확인해 주세요.
+```
+
+템플릿의 변수명은 Solapi에서 승인된 이름과 정확히 일치해야 합니다. Solapi 계정의 채널과 승인된 템플릿 ID가 아직 없어, 코드와 스케줄 설정 파일까지만 준비된 상태이며 실제 발송은 설정을 마친 뒤 시작됩니다.
+
 ## 데이터 보안과 백업
 
 - 이메일 인증과 계정 승인을 마친 직원만 로그인할 수 있습니다.
