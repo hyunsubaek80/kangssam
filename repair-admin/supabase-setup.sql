@@ -142,7 +142,7 @@ create policy "approved staff can update repair records"
   using (public.is_approved_repair_staff())
   with check (public.is_approved_repair_staff());
 
-drop function if exists public.claim_repair_record(text, text, text, text);
+drop function if exists public.claim_repair_record(text, text);
 create or replace function public.claim_repair_record(
   record_id text,
   technician_name text,
@@ -183,8 +183,8 @@ $$;
 
 revoke all on function public.is_approved_repair_staff() from public, anon;
 grant execute on function public.is_approved_repair_staff() to authenticated;
-revoke all on function public.claim_repair_record(text, text) from public, anon;
-grant execute on function public.claim_repair_record(text, text) to authenticated;
+revoke all on function public.claim_repair_record(text, text, text, text) from public, anon;
+grant execute on function public.claim_repair_record(text, text, text, text) to authenticated;
 grant select on public.repair_profiles to authenticated;
 grant select, insert, update on public.repair_records to authenticated;
 
