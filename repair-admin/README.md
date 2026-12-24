@@ -46,7 +46,7 @@ GitHub Pages는 정적 호스팅이므로 Supabase `service_role` 키를 브라�
 
 실제 발송 준비:
 
-1. Supabase SQL Editor에서 최신 `supabase-setup.sql`을 다시 실행합니다. 기사 배정에 기사 계정 ID를 저장하고 중복 발송 방지 기록 테이블을 추가합니다.
+1. Supabase SQL Editor에서 최신 `supabase-setup.sql`을 다시 실행합니다. 기사 계정 ID와 기사가 선택한 방문일시를 저장하고 중복 발송 방지 기록 테이블을 추가합니다.
 2. Solapi에 카카오 채널을 연결하고, 아래 내용으로 알림톡 템플릿을 등록해 카카오 검수 승인을 받습니다. 승인된 템플릿 ID와 채널 Profile ID(PF ID)를 확인합니다. 채널 및 템플릿 승인이 완료되기 전에는 알림톡을 보낼 수 없습니다.
 3. Supabase CLI로 Edge Function을 배포합니다:
    `supabase functions deploy send-visit-reminders --project-ref oatpjlsqxforvnlzlkvy`
@@ -69,7 +69,7 @@ GitHub Pages는 정적 호스팅이므로 Supabase `service_role` 키를 브라�
 강쌤철물 수리관리에서 상세 내용을 확인해 주세요.
 ```
 
-템플릿의 변수명은 Solapi에서 승인된 이름과 정확히 일치해야 합니다. Solapi 계정의 채널과 승인된 템플릿 ID가 아직 없어, 코드와 스케줄 설정 파일까지만 준비된 상태이며 실제 발송은 설정을 마친 뒤 시작됩니다.
+템플릿의 변수명은 Solapi에서 승인된 이름과 정확히 일치해야 합니다. 발송 실패는 `repair_reminder_logs`에 실패 상태와 사유가 기록되며 자동 재발송은 하지 않습니다. Solapi 계정의 채널과 승인된 템플릿 ID가 아직 없어, 코드와 스케줄 설정 파일까지만 준비된 상태이며 실제 발송은 설정을 마친 뒤 시작됩니다.
 
 ## 데이터 보안과 백업
 
