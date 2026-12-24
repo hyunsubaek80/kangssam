@@ -15,6 +15,17 @@ create table if not exists public.repair_records (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists public.repair_reminder_logs (
+  record_id text not null references public.repair_records(id) on delete cascade,
+  visit_date date not null,
+  status text not null check (status in ('sending', 'sent', 'failed')),
+  sent_at timestamptz,
+  error_message text,
+  primary key (record_id, visit_date)
+);
+alter table public.repair_reminder_logs enable row level security;
+revoke all on public.repair_reminder_logs from anon, authenticated;
+
 alter table public.repair_profiles add column if not exists email text;
 alter table public.repair_profiles add column if not exists phone text;
 update public.repair_profiles p set email = u.email from auth.users u where u.id = p.id and p.email is distinct from u.email;
