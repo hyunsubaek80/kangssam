@@ -142,7 +142,7 @@ create policy "approved staff can update repair records"
   using (public.is_approved_repair_staff())
   with check (public.is_approved_repair_staff());
 
-drop function if exists public.claim_repair_record(text, text);
+-- 이전 2개 인자 배정 함수도 구버전 화면을 위해 유지합니다.
 create or replace function public.claim_repair_record(
   record_id text,
   technician_name text,
