@@ -142,7 +142,13 @@ create policy "approved staff can update repair records"
   using (public.is_approved_repair_staff())
   with check (public.is_approved_repair_staff());
 
-create or replace function public.claim_repair_record(record_id text, technician_name text)
+drop function if exists public.claim_repair_record(text, text, text, text);
+create or replace function public.claim_repair_record(
+  record_id text,
+  technician_name text,
+  scheduled_date text,
+  scheduled_slot text
+)
 returns boolean
 language plpgsql
 security invoker
@@ -156,12 +162,12 @@ begin
   end if;
 
   update public.repair_records
-  set data = jsonb_set(
-        jsonb_set(
-          jsonb_set(data, '{status}', to_jsonb('assigned'::text), true),
-          '{tech}', to_jsonb(technician_name), true
-        ),
-        '{techId}', to_jsonb((select auth.uid())::text), true
+  set data = data || jsonb_build_object(
+        'status', 'assigned',
+        'tech', technician_name,
+        'techId', (select auth.uid())::text,
+        'scheduledVisitDate', coalesce(nullif(scheduled_date, ''), data ->> 'visit1Date'),
+        'scheduledVisitSlot', coalesce(nullif(scheduled_slot, ''), data ->> 'visit1Slot')
       ) || jsonb_build_object(
         'history', coalesce(data -> 'history', '[]'::jsonb) || jsonb_build_array(
           jsonb_build_object('text', technician_name || ' 기사 배정', 'date', now())
