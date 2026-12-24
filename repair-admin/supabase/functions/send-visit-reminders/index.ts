@@ -68,7 +68,16 @@ serve(async (req) => {
       continue;
     }
     const reservationRows = await reserve.json();
-    if (!reservationRows.length) { skipped++; continue; }
+    if (!reservationRows.length) {
+      const previousResponse = await rest(`${logUrl}&select=status`);
+      const previousRows = previousResponse.ok ? await previousResponse.json() : [];
+      if (previousRows[0]?.status === "failed") {
+        await rest(logUrl, { method: "PATCH", body: JSON.stringify({ status: "sending", error_message: null }) });
+      } else {
+        skipped++;
+        continue;
+      }
+    }
 
     try {
       let profileQuery = "repair_profiles?select=display_name,phone,approved&approved=eq.true";
