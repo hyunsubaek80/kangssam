@@ -157,8 +157,11 @@ begin
 
   update public.repair_records
   set data = jsonb_set(
-        jsonb_set(data, '{status}', to_jsonb('assigned'::text), true),
-        '{tech}', to_jsonb(technician_name), true
+        jsonb_set(
+          jsonb_set(data, '{status}', to_jsonb('assigned'::text), true),
+          '{tech}', to_jsonb(technician_name), true
+        ),
+        '{techId}', to_jsonb((select auth.uid())::text), true
       ) || jsonb_build_object(
         'history', coalesce(data -> 'history', '[]'::jsonb) || jsonb_build_array(
           jsonb_build_object('text', technician_name || ' 기사 배정', 'date', now())
