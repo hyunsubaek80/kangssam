@@ -1,1 +1,1 @@
-window.CATALOG_LIVE = false;
+window.CATALOG_LIVE = true;
