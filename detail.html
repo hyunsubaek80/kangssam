@@ -7,7 +7,9 @@
 	<link rel="stylesheet" href="css/style.css">
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <!-- 위에서 만든 데이터를 불러옵니다 -->
-    <script src="data.js"></script>
+    <script src="repair-admin/backend-config.js"></script>
+<script src="catalog-config.js"></script>
+<script src="catalog.js"></script><script src="data.js"></script>
 </head>
 
 <body>
@@ -72,7 +74,11 @@
         const productId = urlParams.get('id');
         
         // 2. data.js 에서 제품 정보 찾기
-        const item = productData[productId];
+        (async()=>{
+        const rows=await liveCatalog();
+        const row=rows?.find(r=>r.id===productId);
+        const item=rows?(row&&detail(row)):(Object.hasOwn(productData,productId)&&productData[productId]);
+        if(row) document.title=row.name+' | 강쌤철물';
 
         if (!item) {
             alert('제품 정보를 찾을 수 없거나 업데이트 중입니다.');
@@ -89,7 +95,7 @@
             // 5. 오른쪽 여러개 이미지 렌더링
             let imgTags = '';
             item.images.forEach(src => {
-                imgTags += `<img src="${src}" alt="제품이미지">`;
+                imgTags += `<img src="${photo(src)}" alt="제품이미지">`;
             });
             document.getElementById('img-container').innerHTML = imgTags;
 
@@ -102,6 +108,5 @@
                 descContainer.style.display = 'none';
             }
         }
-    </script>
-</body>
+    })();</script></body>
 </html>

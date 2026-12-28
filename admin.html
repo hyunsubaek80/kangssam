@@ -1,0 +1,26 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>제품 관리 | 강쌤철물</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#172638;font:15px/1.55 system-ui,sans-serif}header{background:#15283c;color:white;padding:19px 5%;display:flex;align-items:center;gap:14px}header b{font-size:19px}header span{color:#a9c4db}main{width:min(1120px,94%);margin:36px auto}section,dialog{background:white;padding:26px;border:1px solid #dde4ec;border-radius:16px}#login{max-width:420px;margin:10vh auto}h1,h2{margin:0 0 14px;letter-spacing:-1px}button,input,select,textarea{font:inherit;border-radius:8px;border:1px solid #d6dee7;background:white;color:inherit;padding:9px 12px;max-width:100%}input,textarea,select{width:100%}button{cursor:pointer;font-weight:600;white-space:nowrap}button:hover{border-color:#148476;background:#eefaf8;color:#136958}.primary{background:#087669;color:white;border-color:#087669}.danger,small{color:#b44623}label{display:block;margin:10px 0;color:#44566b;font-size:14px}label input,label select,textarea{margin-top:5px}.bar,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.bar>*{width:auto}.push{margin-left:auto}.row{border-top:1px solid #e6ebf1;padding:14px 0}.row img,figure img{width:66px;height:66px;object-fit:contain;border-radius:8px}.info{flex:1;min-width:160px}.amount{width:145px}em{font-style:normal;color:#087669;background:#e4f6f1;padding:4px 9px;border-radius:20px;font-size:13px}p{color:#576a80}#mode,#sum{background:#e7f4f2;color:#135c55;padding:12px;border-radius:8px}dialog{width:min(640px,96%);max-height:92dvh}dialog::backdrop{background:#10263999}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}figure{margin:0;display:grid}figure button{font-size:12px;padding:4px}#sum{font-weight:bold;font-size:18px}#login button{width:100%;margin-top:10px}button:disabled{opacity:.5}footer{position:sticky;bottom:0;background:white;padding:12px 0}input[type=checkbox]{width:auto}
+@media(max-width:650px){section,dialog{padding:14px}.row .amount{width:auto}.row .bar{width:100%}.row button{font-size:13px;padding:7px}.bar input{width:100%}main{margin:16px auto}.grid{gap:6px}header span{font-size:13px}}
+</style>
+<header><b>강쌤철물</b><span>제품 관리</span><button class="push" style="color:#15283c" hidden id="exit">나가기</button></header>
+<main><section id="login"><h1>관리자 로그인</h1><p>제품 관리 권한이 있는 계정으로 접속하세요.</p>
+<form id="auth"><label>이메일<input type="email" required autocomplete="username" id="email"></label><label>비밀번호<input type="password" autocomplete="current-password" required id="pw"></label><button class="primary">로그인</button></form>
+<button id="demo">체험 모드 열기</button><p>체험 모드의 변경 사항은 새로고침하면 사라집니다.</p></section>
+<section hidden id="panel"><div class="bar"><h1>제품 목록</h1><button class="push primary" id="add">＋ 제품 등록</button></div><p id="mode"></p>
+<div class="bar"><input type="search" id="query" placeholder="제품명 · 모델명 검색"><select id="filter"><option value="">전체 카테고리</option></select><select id="status"><option value="">전체 상태</option><option>공개</option><option>숨김</option><option>검토</option><option>휴지통</option></select></div>
+<p id="count"></p><div id="list"></div></section></main>
+<dialog id="editor"><form id="edit"><h2 id="heading"></h2><small id="warning"></small>
+<div class="grid"><label>카테고리<select name="cat"></select></label><label>노출 상태<select name="state"><option>공개</option><option>숨김</option></select></label></div>
+<label>제품명 및 모델명<input required maxlength="120" name="name"></label>
+<label>상세 제목 (비우면 제품명 사용)<textarea rows="2" name="title"></textarea></label>
+<label><input type="checkbox" name="included"> 설치비 포함 단일 가격</label>
+<label>판매가격 (원)<input type="number" min="0" max="999999999" required name="price"></label>
+<div class="grid" id="fees"><label>출장비<input type="number" min="0" max="99999999" required name="travel"></label><label>설치공임<input type="number" min="0" max="99999999" required name="labor"></label></div>
+<p id="sum"></p><label>제품 설명<textarea name="description"></textarea></label><label>추가비용 안내<input name="note"></label>
+<label>대표 이미지 교체<input type="file" accept="image/*" id="cover"></label><img width="80" id="preview" alt="대표 사진">
+<label>상세 이미지 추가 (선택 순서대로 표시)<input type="file" multiple accept="image/*" id="pictures"></label><div class="bar" id="gallery"></div>
+<footer class="bar"><button type="button" id="cancel">취소</button><button class="push primary" id="save">저장</button></footer>
+</form></dialog>
+<script src="repair-admin/backend-config.js"></script><script src="catalog-config.js"></script><script src="catalog.js"></script><script src="catalog-seed.js"></script><script src="admin.js"></script></html>
