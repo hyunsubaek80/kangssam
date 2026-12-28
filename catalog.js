@@ -23,11 +23,31 @@ function detail(r){
  (r.note?'<span class="sub_text">'+esc(r.note)+'</span>':''),
  descHtml:r.included&&!r.description?'':'<div class="prod_wrap"><div class="prod1"><span>'+esc(r.title||r.name)+'</span><span>'+esc(r.description)+'</span></div><div class="prod2"><span>'+(r.included?'설치비포함':'판매가격')+'</span><span>'+money(r.price)+'</span></div></div>'}
 }
+function watchCatalog(rows){
+ const id=new URLSearchParams(location.search).get('id');
+ const fingerprint=list=>JSON.stringify(document.getElementById('dynamic-price-area')
+   ?list.find(r=>r.id===id):list.filter(r=>location.pathname.endsWith('/'+page(r.cat))));
+ const initial=fingerprint(rows);
+ let checking=false;
+ async function check(){
+   if(document.hidden||checking)return;
+   checking=true;
+   try{
+     const latest=await api('/rest/v1/rpc/visible_catalog',{});
+     if(Array.isArray(latest)&&fingerprint(latest)!==initial)location.reload();
+   }catch{ /* Keep the displayed price until the next successful check. */ }
+   finally{checking=false}
+ }
+ setInterval(check,30000);
+ document.addEventListener('visibilitychange',check);
+ window.addEventListener('pageshow',e=>{if(e.persisted)check()});
+}
 async function liveCatalog(){
  if(!window.CATALOG_LIVE)return null;
  try{
  const rows=await api('/rest/v1/rpc/visible_catalog',{});
  if(!Array.isArray(rows))throw Error();
+ watchCatalog(rows);
  return rows;
  }catch{
  document.body.innerHTML='<main style="padding:3rem">가격표를 불러오지 못했습니다. <a href="">다시 시도</a></main>';
